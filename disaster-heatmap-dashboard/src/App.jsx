@@ -15,6 +15,8 @@ function App() {
   const [streamingActive, setStreamingActive] = useState(false)
   const [apiStatus, setApiStatus] = useState('checking')
 
+  const [modelLoaded, setModelLoaded] = useState(false)
+
   // API configuration
   const API_BASE_URL = 'http://localhost:8002'
 
@@ -68,15 +70,18 @@ function App() {
       const response = await fetch(`${API_BASE_URL}/health`)
       if (response.ok) {
         const health = await response.json()
+        setModelLoaded(health.model_loaded === true)
         setApiStatus('online')
         setStreamingActive(health.streaming?.active || false)
         return true
       } else {
+        setStreamingActive(false)
         setApiStatus('offline')
         return false
       }
     } catch (error) {
       console.error('Error checking API status:', error)
+      setStreamingActive(false)
       setApiStatus('offline')
       return false
     }
@@ -276,7 +281,7 @@ function App() {
               </div>
               <div>
                 <h1 className="text-2xl font-bold text-white">Disaster Tweet Triage</h1>
-                <p className="text-slate-400 text-sm">Real-time emergency monitoring system</p>
+                <p className="text-slate-400 text-sm">Simulation · Sample reports only · Not for emergency use</p>
               </div>
             </div>
             
@@ -322,7 +327,7 @@ function App() {
                     </Badge>
                     {streamingActive && (
                       <Badge variant="secondary" className="bg-green-500/20 text-green-400">
-                        Live
+                        Simulation
                       </Badge>
                     )}
                   </div>
@@ -388,7 +393,7 @@ function App() {
                     <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-slate-600" />
                     <p className="text-slate-400">No active alerts</p>
                     <p className="text-slate-500 text-sm">
-                      {apiStatus === 'offline' ? 'API offline - using demo data' : 'Monitoring for new disasters...'}
+                      {apiStatus === 'offline' ? 'API offline - using demo data' : 'Waiting for simulated reports…'}
                     </p>
                   </div>
                 )}
@@ -483,8 +488,8 @@ function App() {
               <CardContent>
                 <Alert className="bg-green-500/20 border-green-500/50">
                   <AlertTriangle className="h-4 w-4 text-green-500" />
-                  <AlertDescription className="text-green-400">
-                    All systems operational
+                  <AlertDescription className="text-slate-200">
+                    {apiStatus === 'online' ? 'Simulation API connected' : apiStatus === 'offline' ? 'Offline demo · Sample data' : 'Checking simulation API…'}
                   </AlertDescription>
                 </Alert>
                 
@@ -500,12 +505,12 @@ function App() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Model:</span>
-                    <span className="text-green-400">Active</span>
+                    <span className="text-slate-200">{apiStatus !== 'online' ? 'Unavailable' : modelLoaded ? 'Loaded' : 'Not loaded'}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Streaming:</span>
                     <span className={streamingActive ? 'text-green-400' : 'text-yellow-400'}>
-                      {streamingActive ? 'Live' : 'Standby'}
+                      {streamingActive ? 'Simulated' : 'Standby'}
                     </span>
                   </div>
                   <div className="flex justify-between">
